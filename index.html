@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ابزارها — Mehdichamani</title>
+<meta name="description" content="فهرست ابزارها و اسکریپت‌های من: win-access، cm، s، proxy، oc و پروژه‌های دیگر.">
+<style>
+  :root{
+    --bg:#0d1117; --bg2:#161b22; --bg3:#21262d; --fg:#e6edf3; --dim:#8b949e;
+    --border:#30363d; --accent:#58a6ff; --green:#3fb950; --yellow:#d29922;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--fg);
+    font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI",Vazirmatn,Tahoma,sans-serif;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:0 20px}
+  header{
+    border-bottom:1px solid var(--border);
+    background:linear-gradient(180deg,#161b22,#0d1117);
+    padding:60px 0 44px;
+  }
+  h1{font-size:2.1rem;margin:0 0 10px;letter-spacing:-.02em}
+  h1 span{color:var(--accent)}
+  .lead{color:var(--dim);margin:0;font-size:1.05rem;max-width:60ch}
+  main{padding:44px 0 24px}
+  h2{
+    font-size:.85rem;font-weight:600;color:var(--dim);text-transform:uppercase;
+    letter-spacing:.08em;margin:0 0 18px;
+  }
+  .tools{display:grid;gap:14px}
+  .tool{
+    display:block;text-decoration:none;color:inherit;
+    background:var(--bg2);border:1px solid var(--border);border-radius:12px;
+    padding:18px 20px;transition:.15s;
+  }
+  .tool:hover{border-color:#484f58;background:var(--bg3);transform:translateY(-1px)}
+  .tool .top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .tool .name{
+    font-family:var(--mono);font-size:1.02rem;font-weight:600;color:var(--accent);
+  }
+  .tool .tag{
+    font:600 11px/1 var(--mono);color:var(--dim);border:1px solid var(--border);
+    border-radius:999px;padding:5px 9px;background:var(--bg);
+  }
+  .tool .tag.first{color:var(--green);border-color:rgba(63,185,80,.45);background:rgba(63,185,80,.08)}
+  .tool p{margin:8px 0 0;color:var(--dim);font-size:14.5px}
+  .tool .arrow{
+    float:left;color:var(--dim);font-size:15px;line-height:1.4;transition:.15s;
+  }
+  .tool:hover .arrow{color:var(--accent)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .card{
+    display:block;text-decoration:none;color:inherit;background:var(--bg2);
+    border:1px solid var(--border);border-radius:12px;padding:16px 18px;transition:.15s;
+  }
+  .card:hover{border-color:#484f58;background:var(--bg3)}
+  .card b{display:block;font-family:var(--mono);font-size:14px;color:var(--fg);margin-bottom:4px}
+  .card span{color:var(--dim);font-size:13.5px}
+  footer{
+    border-top:1px solid var(--border);margin-top:20px;padding:28px 0 56px;
+    color:var(--dim);font-size:14px;
+  }
+  footer a{color:var(--accent);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  code{font-family:var(--mono);font-size:.87em;background:var(--bg3);padding:.12em .38em;border-radius:5px;color:#ffa657}
+  @media (max-width:600px){header{padding:40px 0 32px}h1{font-size:1.6rem}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>ابزارها و <span>اسکریپت‌ها</span></h1>
+    <p class="lead">
+      کارهای کوچکی که روزمره ازشان استفاده می‌کنم: شل موقت ویندوز، مدیریت دات‌فایلز، مسیریابی SSH
+      و کنترل پروکسی. همه‌شان از یک مخزن دات‌فایلز بیرون می‌آیند.
+    </p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h2>ابزارهای شل</h2>
+
+  <div class="tools">
+
+    <a class="tool" href="https://mehdichamani.github.io/dotfiles/">
+      <span class="arrow">←</span>
+      <div class="top">
+        <span class="name">win-access.ps1</span>
+        <span class="tag first">۱</span>
+        <span class="tag">Windows</span>
+        <span class="tag">PowerShell</span>
+        <span class="tag">LAN</span>
+      </div>
+      <p>
+        شل PowerShell موقت روی هر ویندوز ۱۰/۱۱ در شبکه محلی؛ یک فایل، بدون نصب، بدون سرویس و بدون OpenSSH.
+        با توکن احراز هویت می‌شود و رول فایروال را در پایان پاک می‌کند.
+        <br><strong>راهنمای اتصال سریع ←</strong>
+      </p>
+    </a>
+
+    <a class="tool" href="https://github.com/mehdichamani/dotfiles">
+      <span class="arrow">←</span>
+      <div class="top">
+        <span class="name">cm</span>
+        <span class="tag">Fish</span>
+        <span class="tag">PowerShell</span>
+        <span class="tag">chezmoi</span>
+      </div>
+      <p>
+        مدیریت یکپارچه دات‌فایلز و همگام‌سازی نظیر‌به‌نظیر بین لینوکس، ویندوز و اندروید؛
+        کشف خودکار پیرها از <code>~/.ssh/config</code> بدون سرور مرکزی.
+        <code>cm sync</code> · <code>cm apply deep</code>
+      </p>
+    </a>
+
+    <a class="tool" href="https://github.com/mehdichamani/dotfiles">
+      <span class="arrow">←</span>
+      <div class="top">
+        <span class="name">s</span>
+        <span class="tag">Fish</span>
+        <span class="tag">PowerShell</span>
+        <span class="tag">SSH</span>
+      </div>
+      <p>
+        مسیریاب هوشمند SSH و تونل‌ساز: انتخای خودکار مسیر LAN / Tailscale / WAN و اجرای
+        <code>s -rdp work</code> یا <code>s -vnc home</code> برای دسکتاپ راه‌دور.
+      </p>
+    </a>
+
+    <a class="tool" href="https://github.com/mehdichamani/dotfiles">
+      <span class="arrow">←</span>
+      <div class="top">
+        <span class="name">proxy / withproxy / noproxy</span>
+        <span class="tag">Bash</span>
+        <span class="tag">GSettings</span>
+        <span class="tag">systemd</span>
+      </div>
+      <p>
+        کنترل پروکسی در همهٔ لایه‌ها: شل، رابط گرافیکی، داکر و سیستم‌دی؛ با اجرای تک‌دستوری
+        <code>withproxy</code> و <code>noproxy</code>.
+      </p>
+    </a>
+
+    <a class="tool" href="https://github.com/mehdichamani/dotfiles">
+      <span class="arrow">←</span>
+      <div class="top">
+        <span class="name">oc</span>
+        <span class="tag">tmux</span>
+        <span class="tag">OpenCode</span>
+      </div>
+      <p>
+        سرور وب OpenCode با پسورد در یک نشست tmux جدا؛ یکسان روی Omarchy و Termux.
+        <code>oc start | stop | status | open</code>
+      </p>
+    </a>
+
+  </div>
+
+  <h2 style="margin-top:44px">پروژه‌ها</h2>
+
+  <div class="cards">
+    <a class="card" href="https://github.com/mehdichamani/dotfiles/tree/main/projects/cf-ssh-sync">
+      <b>cf-ssh-sync</b><span>همگام‌سازی سرتاسر رمزنگاری‌شدهٔ کلیدهای SSH روی Cloudflare Workers</span>
+    </a>
+    <a class="card" href="https://github.com/mehdichamani/dotfiles/tree/main/projects/jellyfin">
+      <b>Jellyfin</b><span>سرور رسانهٔ خانگی داکرایز‌شده با پروکسی متادیتا</span>
+    </a>
+    <a class="card" href="https://github.com/mehdichamani/dotfiles/tree/main/projects/winapps">
+      <b>WinApps</b><span>ویندوز در داکر با یکپارچگی FreeRDP در دسکتاپ لینوکس</span>
+    </a>
+    <a class="card" href="https://github.com/mehdichamani/dotfiles">
+      <b>dotfiles</b><span>مخزن اصلی: chezmoi، Hyprland، Fish، PowerShell و Termux</span>
+    </a>
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>
+      <a href="https://github.com/mehdichamani">github.com/mehdichamani</a>
+      &nbsp;·&nbsp;
+      <a href="https://mehdichamani.github.io/dotfiles/">راهنمای win-access</a>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
