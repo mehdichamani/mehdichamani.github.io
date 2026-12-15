@@ -1,195 +1,472 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ابزارها — Mehdichamani</title>
-<meta name="description" content="فهرست ابزارها و اسکریپت‌های من: win-access، cm، s، proxy، oc و پروژه‌های دیگر.">
+<title>dotfiles — chezmoi for Omarchy, Termux &amp; Windows</title>
+<meta name="description" content="A chezmoi dotfiles setup for Omarchy, Termux and the occasional Windows box. cm (config manager), sm (secret manager), temp-win-remote.">
 <style>
   :root{
-    --bg:#0d1117; --bg2:#161b22; --bg3:#21262d; --fg:#e6edf3; --dim:#8b949e;
-    --border:#30363d; --accent:#58a6ff; --green:#3fb950; --yellow:#d29922;
+    --bg:#e9e4da; --panel:#f2eee6;
+    --fg:#4b4553; --dim:#7a7385;
+    --accent:#4d8f97; --accent-dark:#2f6b73; --accent-soft:rgba(77,143,151,.12);
+    --border:#cfc8ba; --border-strong:#b3ab9c;
+    --code:#f4f0e7; --code-fg:#3f3a46; --code-comment:#8d8593; --code-var:#a8632f;
+    --sans:"Vazirmatn",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Tahoma,sans-serif;
     --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{
-    margin:0;background:var(--bg);color:var(--fg);
-    font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI",Vazirmatn,Tahoma,sans-serif;
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 var(--sans)}
+  a{color:var(--accent-dark);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:720px;margin:0 auto;padding:0 20px}
+
+  /* top bar */
+  .top{border-bottom:1px solid var(--border)}
+  .top .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap;padding-block:10px}
+  .brand{display:flex;align-items:center;gap:10px;font:600 15px/1 var(--mono);color:var(--fg)}
+  .brand:hover{text-decoration:none;color:var(--accent-dark)}
+  .brand svg{display:block;color:var(--accent)}
+  .top nav{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+  .tabs{display:flex;border:1px solid var(--border-strong);border-radius:8px;overflow:hidden;background:var(--panel)}
+  .tab{font:600 12px/1 var(--mono);padding:8px 12px;border:0;background:transparent;color:var(--dim);cursor:pointer}
+  .tab[aria-selected="true"]{background:var(--accent);color:#fff}
+  .gh{font:600 12px/1 var(--mono);padding:9px 11px;border:1px solid var(--border-strong);border-radius:8px;color:var(--fg);background:var(--panel)}
+  .gh:hover{text-decoration:none;border-color:var(--accent);color:var(--accent-dark)}
+
+  /* hero */
+  .hero{position:relative;overflow:hidden;padding:72px 0 60px}
+  .hero::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.3;
+    background-image:radial-gradient(rgba(77,143,151,.5) 1.1px,transparent 1.1px);
+    background-size:13px 13px;
+    -webkit-mask-image:radial-gradient(130% 100% at 50% 0%,#000 8%,transparent 70%);
+            mask-image:radial-gradient(130% 100% at 50% 0%,#000 8%,transparent 70%);
   }
-  .wrap{max-width:920px;margin:0 auto;padding:0 20px}
-  header{
-    border-bottom:1px solid var(--border);
-    background:linear-gradient(180deg,#161b22,#0d1117);
-    padding:60px 0 44px;
-  }
-  h1{font-size:2.1rem;margin:0 0 10px;letter-spacing:-.02em}
-  h1 span{color:var(--accent)}
-  .lead{color:var(--dim);margin:0;font-size:1.05rem;max-width:60ch}
-  main{padding:44px 0 24px}
+  .hero .wrap{position:relative}
+  .kicker{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent-dark);margin:0 0 16px}
+  h1{font-size:clamp(2rem,5.5vw,2.6rem);line-height:1.2;margin:0 0 16px;letter-spacing:-.015em}
+  .lead{color:var(--dim);font-size:1.05rem;max-width:46ch;margin:0}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+  .btn{font:600 14px/1 var(--sans);padding:13px 20px;border-radius:8px;border:1px solid transparent}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:var(--accent-dark);text-decoration:none}
+  .btn-ghost{background:var(--panel);border-color:var(--border-strong);color:var(--fg)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent-dark);text-decoration:none}
+
+  /* sections */
+  section{padding:8px 0 32px}
   h2{
-    font-size:.85rem;font-weight:600;color:var(--dim);text-transform:uppercase;
-    letter-spacing:.08em;margin:0 0 18px;
+    font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;
+    color:var(--dim);margin:0 0 22px;padding-top:28px;border-top:1px solid var(--border);
   }
-  .tools{display:grid;gap:14px}
-  .tool{
-    display:block;text-decoration:none;color:inherit;
-    background:var(--bg2);border:1px solid var(--border);border-radius:12px;
-    padding:18px 20px;transition:.15s;
+  [dir="rtl"] h2,[dir="rtl"] .kicker{letter-spacing:0;text-transform:none;font:600 14px/1.4 var(--sans)}
+
+  /* steps */
+  .step{margin:0 0 28px}
+  .step h3{font:600 15px/1.5 var(--sans);margin:0 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .num{
+    font:600 11px/1 var(--mono);color:var(--accent-dark);background:var(--panel);
+    border:1px solid var(--border-strong);border-radius:999px;padding:5px 9px;
   }
-  .tool:hover{border-color:#484f58;background:var(--bg3);transform:translateY(-1px)}
-  .tool .top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-  .tool .name{
-    font-family:var(--mono);font-size:1.02rem;font-weight:600;color:var(--accent);
+  .step p{margin:0 0 10px}
+  .step p.mut{color:var(--dim);font-size:14.5px}
+
+  /* commands */
+  .cmd{margin:0 0 12px}
+  .cmdhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}
+  .lbl{font:600 11px/1 var(--mono);color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+  .copy{
+    font:600 11px/1 var(--mono);background:var(--panel);border:1px solid var(--border-strong);
+    color:var(--dim);border-radius:6px;padding:6px 9px;cursor:pointer;
   }
-  .tool .tag{
-    font:600 11px/1 var(--mono);color:var(--dim);border:1px solid var(--border);
-    border-radius:999px;padding:5px 9px;background:var(--bg);
+  .copy:hover{color:var(--accent-dark);border-color:var(--accent)}
+  .copy.done{color:var(--accent-dark);border-color:var(--accent);background:var(--accent-soft)}
+  pre{
+    direction:ltr;text-align:left;margin:0;background:var(--code);border:1px solid var(--border);
+    border-radius:10px;padding:14px 16px;overflow-x:auto;
+    font:13.5px/1.7 var(--mono);color:var(--code-fg);
   }
-  .tool .tag.first{color:var(--green);border-color:rgba(63,185,80,.45);background:rgba(63,185,80,.08)}
-  .tool p{margin:8px 0 0;color:var(--dim);font-size:14.5px}
-  .tool .arrow{
-    float:left;color:var(--dim);font-size:15px;line-height:1.4;transition:.15s;
+  pre .c{color:var(--code-comment)}
+  pre .s{color:var(--accent-dark)}
+  pre .v{color:var(--code-var)}
+  code{font:0.9em var(--mono);background:var(--accent-soft);color:var(--accent-dark);padding:.1em .35em;border-radius:5px}
+
+  .note{
+    margin:16px 0 0;padding:12px 15px;background:var(--panel);border:1px solid var(--border);
+    border-inline-start:3px solid var(--accent);border-radius:8px;color:var(--dim);font-size:14px;
   }
-  .tool:hover .arrow{color:var(--accent)}
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-  .card{
-    display:block;text-decoration:none;color:inherit;background:var(--bg2);
-    border:1px solid var(--border);border-radius:12px;padding:16px 18px;transition:.15s;
+
+  /* tools */
+  .tools{display:grid;gap:12px}
+  .tool{display:block;padding:16px 18px;background:var(--panel);border:1px solid var(--border);border-radius:10px;color:inherit}
+  .tool:hover{border-color:var(--accent);text-decoration:none}
+  .tool .name{font:600 14px/1 var(--mono);color:var(--accent-dark)}
+  .tool .role{font:600 12.5px/1 var(--sans);color:var(--dim);margin-inline-start:9px}
+  .tool p{margin:9px 0 0;color:var(--dim);font-size:14.5px}
+
+  /* who */
+  .rows{display:grid;gap:9px;margin:18px 0 0}
+  .row{display:flex;gap:14px;font-size:14.5px;color:var(--dim)}
+  .row b{font:600 12px/1.9 var(--mono);color:var(--fg);min-width:104px}
+
+  footer{border-top:1px solid var(--border);margin-top:20px;padding:26px 0 56px;color:var(--dim);font-size:13.5px}
+  footer a{color:var(--accent-dark)}
+
+  html[data-lang="en"] [lang="fa"],
+  html[data-lang="fa"] [lang="en"]{display:none}
+
+  @media (max-width:600px){
+    .hero{padding:48px 0 40px}
+    .top nav{margin-inline-start:0;width:100%}
+    .top nav .gh{margin-inline-start:auto}
   }
-  .card:hover{border-color:#484f58;background:var(--bg3)}
-  .card b{display:block;font-family:var(--mono);font-size:14px;color:var(--fg);margin-bottom:4px}
-  .card span{color:var(--dim);font-size:13.5px}
-  footer{
-    border-top:1px solid var(--border);margin-top:20px;padding:28px 0 56px;
-    color:var(--dim);font-size:14px;
-  }
-  footer a{color:var(--accent);text-decoration:none}
-  footer a:hover{text-decoration:underline}
-  code{font-family:var(--mono);font-size:.87em;background:var(--bg3);padding:.12em .38em;border-radius:5px;color:#ffa657}
-  @media (max-width:600px){header{padding:40px 0 32px}h1{font-size:1.6rem}}
 </style>
 </head>
 <body>
 
-<header>
+<div class="top">
   <div class="wrap">
-    <h1>ابزارها و <span>اسکریپت‌ها</span></h1>
-    <p class="lead">
-      کارهای کوچکی که روزمره ازشان استفاده می‌کنم: شل موقت ویندوز، مدیریت دات‌فایلز، مسیریابی SSH
-      و کنترل پروکسی. همه‌شان از یک مخزن دات‌فایلز بیرون می‌آیند.
-    </p>
+    <a class="brand" href="/">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="17" height="17" rx="3" stroke="currentColor" stroke-width="1.6"/>
+        <rect x="6" y="6" width="5" height="5" fill="currentColor"/>
+        <rect x="12.5" y="12.5" width="2.5" height="2.5" fill="currentColor"/>
+      </svg>
+      dotfiles
+    </a>
+    <nav>
+      <div class="tabs" role="tablist" aria-label="Language">
+        <button class="tab" role="tab" data-lang="en" aria-selected="true">EN</button>
+        <button class="tab" role="tab" data-lang="fa" aria-selected="false">فارسی</button>
+      </div>
+      <a class="gh" href="https://github.com/mehdichamani/dotfiles">GitHub</a>
+    </nav>
   </div>
-</header>
+</div>
 
-<main class="wrap">
-
-  <h2>ابزارهای شل</h2>
-
-  <div class="tools">
-
-    <a class="tool" href="https://mehdichamani.github.io/dotfiles/">
-      <span class="arrow">←</span>
-      <div class="top">
-        <span class="name">win-access.ps1</span>
-        <span class="tag first">۱</span>
-        <span class="tag">Windows</span>
-        <span class="tag">PowerShell</span>
-        <span class="tag">LAN</span>
-      </div>
-      <p>
-        شل PowerShell موقت روی هر ویندوز ۱۰/۱۱ در شبکه محلی؛ یک فایل، بدون نصب، بدون سرویس و بدون OpenSSH.
-        با توکن احراز هویت می‌شود و رول فایروال را در پایان پاک می‌کند.
-        <br><strong>راهنمای اتصال سریع ←</strong>
+<div lang="en" dir="ltr">
+  <div class="hero">
+    <div class="wrap">
+      <p class="kicker">chezmoi · fish · windows</p>
+      <h1>One config, three systems</h1>
+      <p class="lead">
+        A chezmoi setup for Omarchy, Termux, and the occasional Windows box.
+        Clone it, apply it, and the same shell, editor and scripts are there.
       </p>
-    </a>
-
-    <a class="tool" href="https://github.com/mehdichamani/dotfiles">
-      <span class="arrow">←</span>
-      <div class="top">
-        <span class="name">cm</span>
-        <span class="tag">Fish</span>
-        <span class="tag">PowerShell</span>
-        <span class="tag">chezmoi</span>
+      <div class="cta">
+        <a class="btn btn-primary" href="#start">Start here</a>
+        <a class="btn btn-ghost" href="https://github.com/mehdichamani/dotfiles">View the repo</a>
       </div>
-      <p>
-        مدیریت یکپارچه دات‌فایلز و همگام‌سازی نظیر‌به‌نظیر بین لینوکس، ویندوز و اندروید؛
-        کشف خودکار پیرها از <code>~/.ssh/config</code> بدون سرور مرکزی.
-        <code>cm sync</code> · <code>cm apply deep</code>
-      </p>
-    </a>
-
-    <a class="tool" href="https://github.com/mehdichamani/dotfiles">
-      <span class="arrow">←</span>
-      <div class="top">
-        <span class="name">s</span>
-        <span class="tag">Fish</span>
-        <span class="tag">PowerShell</span>
-        <span class="tag">SSH</span>
-      </div>
-      <p>
-        مسیریاب هوشمند SSH و تونل‌ساز: انتخای خودکار مسیر LAN / Tailscale / WAN و اجرای
-        <code>s -rdp work</code> یا <code>s -vnc home</code> برای دسکتاپ راه‌دور.
-      </p>
-    </a>
-
-    <a class="tool" href="https://github.com/mehdichamani/dotfiles">
-      <span class="arrow">←</span>
-      <div class="top">
-        <span class="name">proxy / withproxy / noproxy</span>
-        <span class="tag">Bash</span>
-        <span class="tag">GSettings</span>
-        <span class="tag">systemd</span>
-      </div>
-      <p>
-        کنترل پروکسی در همهٔ لایه‌ها: شل، رابط گرافیکی، داکر و سیستم‌دی؛ با اجرای تک‌دستوری
-        <code>withproxy</code> و <code>noproxy</code>.
-      </p>
-    </a>
-
-    <a class="tool" href="https://github.com/mehdichamani/dotfiles">
-      <span class="arrow">←</span>
-      <div class="top">
-        <span class="name">oc</span>
-        <span class="tag">tmux</span>
-        <span class="tag">OpenCode</span>
-      </div>
-      <p>
-        سرور وب OpenCode با پسورد در یک نشست tmux جدا؛ یکسان روی Omarchy و Termux.
-        <code>oc start | stop | status | open</code>
-      </p>
-    </a>
-
+    </div>
   </div>
 
-  <h2 style="margin-top:44px">پروژه‌ها</h2>
+  <div class="wrap">
+    <section id="start">
+      <h2>Start here</h2>
 
-  <div class="cards">
-    <a class="card" href="https://github.com/mehdichamani/dotfiles/tree/main/projects/cf-ssh-sync">
-      <b>cf-ssh-sync</b><span>همگام‌سازی سرتاسر رمزنگاری‌شدهٔ کلیدهای SSH روی Cloudflare Workers</span>
-    </a>
-    <a class="card" href="https://github.com/mehdichamani/dotfiles/tree/main/projects/jellyfin">
-      <b>Jellyfin</b><span>سرور رسانهٔ خانگی داکرایز‌شده با پروکسی متادیتا</span>
-    </a>
-    <a class="card" href="https://github.com/mehdichamani/dotfiles/tree/main/projects/winapps">
-      <b>WinApps</b><span>ویندوز در داکر با یکپارچگی FreeRDP در دسکتاپ لینوکس</span>
-    </a>
-    <a class="card" href="https://github.com/mehdichamani/dotfiles">
-      <b>dotfiles</b><span>مخزن اصلی: chezmoi، Hyprland، Fish، PowerShell و Termux</span>
-    </a>
+      <div class="step">
+        <h3><span class="num">1</span> What you need first</h3>
+        <p>
+          Only <a href="https://www.chezmoi.io/">chezmoi</a>. It reads this repo, renders the templates
+          for your machine (OS, device name), and writes the real files into place.
+        </p>
+        <p class="mut">
+          Nothing is installed until you run it, and <code>chezmoi diff</code> shows exactly what would change
+          before anything is written.
+        </p>
+      </div>
+
+      <div class="step">
+        <h3><span class="num">2</span> Install chezmoi</h3>
+        <div class="cmd">
+          <div class="cmdhead"><span class="lbl">per platform</span><button class="copy">copy</button></div>
+<pre><span class="c"># Omarchy / Arch</span>
+sudo pacman -S chezmoi
+<span class="c"># Termux (Android)</span>
+pkg install chezmoi
+<span class="c"># Windows</span>
+winget install chezmoi.chezmoi
+<span class="c"># macOS</span>
+brew install chezmoi</pre>
+        </div>
+        <p class="mut">
+          Any other platform, or a single binary without a package manager:
+          <a href="https://www.chezmoi.io/install/">chezmoi.io/install</a>.
+        </p>
+      </div>
+
+      <div class="step">
+        <h3><span class="num">3</span> Apply this repo</h3>
+        <div class="cmd">
+          <div class="cmdhead"><span class="lbl">one command</span><button class="copy">copy</button></div>
+<pre>chezmoi init mehdichamani <span class="v">--apply</span></pre>
+        </div>
+        <p class="mut">
+          That resolves to <a href="https://github.com/mehdichamani/dotfiles">mehdichamani/dotfiles</a>.
+          It asks once for a device name (<code>home</code>, <code>work</code>, <code>s24</code>, …) and
+          then applies everything.
+        </p>
+      </div>
+
+      <div class="step">
+        <h3><span class="num">4</span> Finish the setup in fish</h3>
+        <div class="cmd">
+          <div class="cmdhead"><span class="lbl">packages &amp; links</span><button class="copy">copy</button></div>
+<pre>cm install</pre>
+        </div>
+        <p class="mut">
+          Verifies and installs the packages this config expects, adds the Omarchy plugins,
+          and links the repo's scripts into <code>~/.config/scripts</code>.
+        </p>
+        <div class="cmd">
+          <div class="cmdhead"><span class="lbl">system patches</span><button class="copy">copy</button></div>
+<pre>cm patch          <span class="c"># list, then pick one</span>
+cm patch status   <span class="c"># what is already applied</span></pre>
+        </div>
+        <p class="mut">
+          Four patches: <code>1</code> omarchy icon-font, <code>2</code> plymouth branding,
+          <code>3</code> playwright browser, <code>4</code> montop.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Who this is for</h2>
+      <p>For Omarchy and Termux users who occasionally land on a Windows box.</p>
+      <p class="mut" style="color:var(--dim);font-size:14.5px">
+        Same fish aliases and the same <code>cm</code> on Arch and Android. When you have to sit at a
+        Windows machine, everything you need is one script away — no permanent install, no service.
+      </p>
+      <div class="rows">
+        <div class="row"><b>Omarchy</b><span>primary desktop — Hyprland, WezTerm, fish</span></div>
+        <div class="row"><b>Termux</b><span>the phone — same fish, trimmed scripts</span></div>
+        <div class="row"><b>Windows</b><span>a guest you visit — temporary shell only</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Tools</h2>
+      <div class="tools">
+        <a class="tool" href="https://github.com/mehdichamani/dotfiles/blob/main/dot_config/fish/functions/cm.fish">
+          <span class="name">cm</span><span class="role">config manager</span>
+          <p>
+            <code>sync</code> peer-to-peer, <code>apply</code>, <code>patch</code>, <code>install</code>,
+            <code>diff</code>, <code>status</code> — written twice, in fish and in PowerShell.
+          </p>
+        </a>
+        <a class="tool" href="https://github.com/mehdichamani/dotfiles/blob/main/dot_config/scripts/sm.py">
+          <span class="name">sm</span><span class="role">secret manager</span>
+          <p>
+            An encrypted vault for <code>~/.ssh</code> and secrets, pushed to your own vault endpoint —
+            every user brings their own. <code>push</code>, <code>pull</code>, <code>status</code>,
+            <code>history</code>, <code>rekey</code>, <code>doctor</code>.
+          </p>
+        </a>
+        <a class="tool" href="https://mehdichamani.github.io/dotfiles/">
+          <span class="name">temp-win-remote</span><span class="role">temporary access</span>
+          <p>
+            A shell on any Windows 10/11 in the LAN. <code>win-access.ps1</code> for a few commands,
+            <code>win-ssh.ps1</code> for real SSH, scp and tunnels. Self-cleaning, nothing installed.
+          </p>
+        </a>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div lang="fa" dir="rtl">
+  <div class="hero">
+    <div class="wrap">
+      <p class="kicker">chezmoi · fish · ویندوز</p>
+      <h1>یک پیکربندی، سه سیستم</h1>
+      <p class="lead">
+        یک ستاپ chezmoi برای Omarchy، Termux و ویندوزی که گاهی سر به آن می‌زنی.
+        کلون کن، اعمال کن؛ همان شل، همان ادیتور و همان اسکریپت‌ها سر جایشان هستند.
+      </p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#start-fa">شروع از اینجا</a>
+        <a class="btn btn-ghost" href="https://github.com/mehdichamani/dotfiles">مشاهدهٔ ریپو</a>
+      </div>
+    </div>
   </div>
 
-</main>
+  <div class="wrap">
+    <section id="start-fa">
+      <h2>شروع از اینجا</h2>
+
+      <div class="step">
+        <h3><span class="num">۱</span> اول چه چیزی لازم داری</h3>
+        <p>
+          فقط <a href="https://www.chezmoi.io/">chezmoi</a>. ریپو را می‌خواند، تمپلیت‌ها را برای همان دستگاه
+          رندر می‌کند (سیستم‌عامل، اسم دستگاه) و فایل‌های واقعی را سر جایشان می‌نویسد.
+        </p>
+        <p class="mut">
+          تا وقتی اجرا نکنی چیزی نصب نمی‌شود؛ و <code>chezmoi diff</code> دقیقاً نشان می‌دهد چه چیزی
+          قرار است تغییر کند.
+        </p>
+      </div>
+
+      <div class="step">
+        <h3><span class="num">۲</span> نصب chezmoi</h3>
+        <div class="cmd">
+          <div class="cmdhead"><span class="lbl">هر سیستم‌عامل</span><button class="copy">copy</button></div>
+<pre><span class="c"># Omarchy / Arch</span>
+sudo pacman -S chezmoi
+<span class="c"># Termux (اندروید)</span>
+pkg install chezmoi
+<span class="c"># ویندوز</span>
+winget install chezmoi.chezmoi
+<span class="c"># macOS</span>
+brew install chezmoi</pre>
+        </div>
+        <p class="mut">
+          هر سیستم‌عامل دیگری، یا باینری تک‌فایل بدون پکیج‌منیجر:
+          <a href="https://www.chezmoi.io/install/">chezmoi.io/install</a>.
+        </p>
+      </div>
+
+      <div class="step">
+        <h3><span class="num">۳</span> اعمال همین ریپو</h3>
+        <div class="cmd">
+          <div class="cmdhead"><span class="lbl">یک دستور</span><button class="copy">copy</button></div>
+<pre>chezmoi init mehdichamani <span class="v">--apply</span></pre>
+        </div>
+        <p class="mut">
+          به <a href="https://github.com/mehdichamani/dotfiles">mehdichamani/dotfiles</a> می‌رسد.
+          یک‌بار اسم دستگاه را می‌پرسد (<code>home</code>، <code>work</code>، <code>s24</code> و …) و
+          بعد همه‌چیز را اعمال می‌کند.
+        </p>
+      </div>
+
+      <div class="step">
+        <h3><span class="num">۴</span> تکمیل مراحل با شل fish</h3>
+        <div class="cmd">
+          <div class="cmdhead"><span class="lbl">پکیج‌ها و سیم‌لینک‌ها</span><button class="copy">copy</button></div>
+<pre>cm install</pre>
+        </div>
+        <p class="mut">
+          پکیج‌هایی که این پیکربندی انتظار دارد را بررسی و نصب می‌کند، پلاگین‌های Omarchy را اضافه می‌کند
+          و اسکریپت‌های ریپو را در <code>~/.config/scripts</code> لینک می‌کند.
+        </p>
+        <div class="cmd">
+          <div class="cmdhead"><span class="lbl">پچ‌های سیستم</span><button class="copy">copy</button></div>
+<pre>cm patch          <span class="c"># فهرست، بعد یکی را انتخاب کن</span>
+cm patch status   <span class="c"># چه چیزی قبلاً اعمال شده</span></pre>
+        </div>
+        <p class="mut">
+          چهار پچ: <code>۱</code> omarchy icon-font، <code>۲</code> plymouth branding،
+          <code>۳</code> playwright browser، <code>۴</code> montop.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <h2>این برای کیه</h2>
+      <p>برای کاربران Omarchy و Termux که گاهی سر به یک ویندوز هم می‌زنند.</p>
+      <p class="mut" style="color:var(--dim);font-size:14.5px">
+        همان الیاس‌های fish و همان <code>cm</code> روی آرچ و اندروید. وقتی مجبور شدی پشت ویندوز بنشینی،
+        هرچه لازم داری یک اسکریپت دورتر است — بدون نصب دائمی، بدون سرویس.
+      </p>
+      <div class="rows">
+        <div class="row"><b>Omarchy</b><span>دسکتاپ اصلی — Hyprland، WezTerm، fish</span></div>
+        <div class="row"><b>Termux</b><span>گوشی — همان fish، اسکریپت‌های سبک‌تر</span></div>
+        <div class="row"><b>ویندوز</b><span>مهمانی که سر می‌زنی — فقط شل موقت</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>ابزارها</h2>
+      <div class="tools">
+        <a class="tool" href="https://github.com/mehdichamani/dotfiles/blob/main/dot_config/fish/functions/cm.fish">
+          <span class="name">cm</span><span class="role">مدیر پیکربندی</span>
+          <p>
+            <code>sync</code> نظیر‌به‌نظیر، <code>apply</code>، <code>patch</code>، <code>install</code>،
+            <code>diff</code>، <code>status</code> — دو بار نوشته شده، یک بار در fish و یک بار در PowerShell.
+          </p>
+        </a>
+        <a class="tool" href="https://github.com/mehdichamani/dotfiles/blob/main/dot_config/scripts/sm.py">
+          <span class="name">sm</span><span class="role">مدیر رمزها</span>
+          <p>
+            والِت رمزنگاری‌شده برای <code>~/.ssh</code> و سکرت‌ها، که به endpoint خودت push می‌شود — هر کس
+            والِت خودش را دارد. <code>push</code>، <code>pull</code>، <code>status</code>،
+            <code>history</code>، <code>rekey</code>، <code>doctor</code>.
+          </p>
+        </a>
+        <a class="tool" href="https://mehdichamani.github.io/dotfiles/">
+          <span class="name">temp-win-remote</span><span class="role">دسترسی موقت</span>
+          <p>
+            شل روی هر ویندوز ۱۰/۱۱ در شبکه محلی. <code>win-access.ps1</code> برای چند دستور،
+            <code>win-ssh.ps1</code> برای SSH واقعی، scp و تونل. خودش را پاک می‌کند و چیزی نصب نمی‌کند.
+          </p>
+        </a>
+      </div>
+    </section>
+  </div>
+</div>
 
 <footer>
   <div class="wrap">
-    <p>
-      <a href="https://github.com/mehdichamani">github.com/mehdichamani</a>
-      &nbsp;·&nbsp;
-      <a href="https://mehdichamani.github.io/dotfiles/">راهنمای win-access</a>
-    </p>
+    <a href="https://github.com/mehdichamani">github.com/mehdichamani</a>
+    &nbsp;·&nbsp;
+    <a href="https://mehdichamani.github.io/dotfiles/">win-access</a>
+    &nbsp;·&nbsp;
+    <a href="https://www.chezmoi.io/">chezmoi.io</a>
+    &nbsp;·&nbsp;
+    <a href="https://ajbv.ir">ajbv.ir</a>
   </div>
 </footer>
 
+<script>
+(function () {
+  var root = document.documentElement;
+  var tabs = document.querySelectorAll('.tab');
+
+  function setLang(lang) {
+    root.setAttribute('data-lang', lang);
+    root.setAttribute('lang', lang);
+    root.setAttribute('dir', lang === 'fa' ? 'rtl' : 'ltr');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].setAttribute('aria-selected', String(tabs[i].dataset.lang === lang));
+    }
+    try { localStorage.setItem('lang', lang); } catch (e) {}
+  }
+
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].addEventListener('click', function () { setLang(this.dataset.lang); });
+  }
+
+  var saved = 'en';
+  try { saved = localStorage.getItem('lang') || 'en'; } catch (e) {}
+  setLang(saved === 'fa' ? 'fa' : 'en');
+
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    var label = btn.textContent;
+    btn.addEventListener('click', function () {
+      var text = btn.closest('.cmd').querySelector('pre').innerText;
+      var done = function () {
+        btn.textContent = 'copied';
+        btn.classList.add('done');
+        setTimeout(function () {
+          btn.textContent = label;
+          btn.classList.remove('done');
+        }, 1200);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      }
+    });
+  });
+})();
+</script>
 </body>
 </html>
